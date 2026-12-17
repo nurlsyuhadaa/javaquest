@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Videos — JavaQuest</title>
+  <link rel="stylesheet" href="AI.css" />
+  <style>
+    :root {
+      --bg: #0d0d1a;
+      --card-bg: #16162a;
+      --border: #2b2b4a;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --text: #f4f4f8;
+      --muted: #a8a8c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* === BAR ATAS (SATU BARIS & SERAGAM) === */
+    header.topbar {
+      background: #0d0d1a;
+      border-bottom: 1px solid #2b2b4a;
+      padding: 12px 24px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand span { color: #8b5cf6; }
+    .nav-links {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-links a:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .nav-links a.active {
+      background: #221c3a;
+      color: #ffffff;
+    }
+    .nav-actions { flex-shrink: 0; }
+    .nav-actions .btn {
+      padding: 8px 18px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+      background: #7c3aed;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .nav-actions .btn:hover { background: #6d28d9; }
+
+    /* === KANDUNGAN UTAMA VIDEO === */
+    main {
+      flex: 1;
+      max-width: 1050px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 40px;
+    }
+    .page-title {
+      margin-bottom: 1.5rem;
+    }
+    .page-title h1 {
+      margin: 0 0 6px;
+      font-size: 1.8rem;
+    }
+    .page-title p {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Filter / Pilih Topik */
+    .topic-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .pill-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill-btn:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Kad Video Utama (Besar di Atas) */
+    .featured-video {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    .video-banner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 8;
+      background: #121226;
+      overflow: hidden;
+    }
+    .video-banner iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    .featured-label {
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      color: #fff;
+      padding: 12px 20px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.2px;
+    }
+
+    /* Grid 2 Lajur (Tutorial di Bawah) */
+    .tutorial-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 720px) {
+      .tutorial-grid { grid-template-columns: 1fr; }
+    }
+    .video-card {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .video-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+    .tutorial-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      background: rgba(124, 58, 237, 0.92);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .tutorial-badge.orange {
+      background: rgba(234, 88, 12, 0.92);
+    }
+    .video-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #121226;
+    }
+    .video-thumb iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    .video-info {
+      padding: 14px 16px;
+    }
+    .video-info h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+    }
+    .video-info p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="home.html" class="brand">Java<span>Quest</span> · Student House</a>
+    <nav class="nav-links" id="studentNav">
+      <a href="home.html">Home</a>
+      <a href="home.html#course">Course Information</a>
+      <a href="notes.html">Notes</a>
+      <a href="home.html#practice">Class Coding Practice</a>
+      <a href="Video.html" class="active">Videos</a>
+      <a href="quiz.html">Quiz</a>
+      <a href="home.html#games">Games</a>
+      <a href="home.html#setting">Setting</a>
+      <a href="home.html#leaderboard">Leaderboard</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="btn btn-primary" onclick="window.location.href='../index.html'">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-title">
+      <h1>Video Lesson</h1>
+      <p>Pilih topik untuk menonton video penerangan dan tutorial Java.</p>
+    </div>
+
+    <!-- Pilihan Topik 1–5 -->
+    <div class="topic-pills">
+      <button class="pill-btn active" onclick="loadVideoTopic('t1', this)">Topic 1</button>
+      <button class="pill-btn" onclick="loadVideoTopic('t2', this)">Topic 2</button>
+      <button class="pill-btn" onclick="loadVideoTopic('t3', this)">Topic 3</button>
+      <button class="pill-btn" onclick="loadVideoTopic('t4', this)">Topic 4</button>
+      <button class="pill-btn" onclick="loadVideoTopic('t5', this)">Topic 5</button>
+    </div>
+
+    <!-- Video Utama (Besar di Atas) -->
+    <div class="featured-video">
+      <div class="video-banner">
+        <iframe id="mainVideoFrame" src="https://www.youtube.com/embed/eIrMbAQSU34" allowfullscreen></iframe>
+      </div>
+      <div class="featured-label" id="mainVideoTitle">
+        TOPIC 1 — Introduction to OOP &amp; Java Basics
+      </div>
+    </div>
+
+    <!-- 2 Video Tutorial di Bawah -->
+    <div class="tutorial-grid">
+      <div class="video-card">
+        <span class="tutorial-badge">TUTORIAL</span>
+        <div class="video-thumb">
+          <iframe id="tut1Frame" src="https://www.youtube.com/embed/grEKMHGYyns" allowfullscreen></iframe>
+        </div>
+        <div class="video-info">
+          <h3 id="tut1Title">Tutorial 1: Asas Java &amp; Class</h3>
+          <p id="tut1Desc">Penerangan langkah demi langkah membina program pertama Java.</p>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <span class="tutorial-badge orange">TUTORIAL</span>
+        <div class="video-thumb">
+          <iframe id="tut2Frame" src="https://www.youtube.com/embed/rrB13utjYV4" allowfullscreen></iframe>
+        </div>
+        <div class="video-info">
+          <h3 id="tut2Title">Tutorial 2: Memahami OOP</h3>
+          <p id="tut2Desc">Konsep Class, Object, Encapsulation, Inheritance dan Polymorphism.</p>
+        </div>
+      </div>
+    </div>
+
+    //Ai
+    <button type="button" class="floating-ai-btn" id="floatingAiToggle" title="Java AI Assistant">
+    🤖
+  </button>
+
+  <div class="floating-ai-panel" id="floatingAiPanel" aria-hidden="true">
+    <div class="floating-ai-header">
+      <div>
+        <h4>JavaQuest AI</h4>
+        <span> AI Assistant</span>
+      </div>
+      <button type="button" class="floating-ai-close" id="floatingAiClose" aria-label="Close">×</button>
+    </div>
+    <div class="floating-ai-messages" id="floatingAiMessages">
+      <div class="ai-msg bot">Hai! Saya Rakan anda dalam JavaQuest 👾. Sila tanya saya apa-apa tentang <b>class</b>, <b>loop</b>, <b>array</b>, <b>if/else</b>, atau <b>int/String</b>! dan apa sahaja tentang OOP 😊</div>
+    </div>
+    <div class="floating-ai-quick">
+      <button type="button" data-q="What is a class?">class</button>
+      <button type="button" data-q="How does a for loop work?">loop</button>
+      <button type="button" data-q="Explain int and String">data types</button>
+      <button type="button" data-q="What is an array?">array</button>
+    </div>
+    <form class="floating-ai-input" id="floatingAiForm">
+      <input type="text" id="floatingAiInput" placeholder="Tanya soalan Java..." autocomplete="off" />
+      <button type="submit">Submit</button>
+    </form>
+  </div>
+  </main>
+
+  <script src="student.js"></script>
+</body>
+</html>

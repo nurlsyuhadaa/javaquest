@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Code Compiler &amp; Practice — JavaQuest</title>
+  <style>
+    :root {
+      --bg: #0d0d1a;
+      --card-bg: #16162a;
+      --border: #2b2b4a;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --java-orange: #f97316;
+      --java-blue: #38bdf8;
+      --text: #f4f4f8;
+      --muted: #a8a8c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* === BAR ATAS (SATU BARIS & SERAGAM) === */
+    header.topbar {
+      background: #0d0d1a;
+      border-bottom: 1px solid #2b2b4a;
+      padding: 12px 24px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand span { color: #8b5cf6; }
+    .nav-links {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-links a:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .nav-links a.active {
+      background: #221c3a;
+      color: #ffffff;
+    }
+    .nav-actions { flex-shrink: 0; }
+    .nav-actions .btn {
+      padding: 8px 18px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+      background: #7c3aed;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .nav-actions .btn:hover { background: #6d28d9; }
+
+    /* === BANNER JAVA CODE COMPILER === */
+    .hero-banner {
+      background:
+        radial-gradient(circle at 18% 50%, rgba(56, 189, 248, 0.18), transparent 36%),
+        radial-gradient(circle at 82% 50%, rgba(249, 115, 22, 0.16), transparent 36%),
+        linear-gradient(135deg, #0b1120 0%, #171236 55%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 36px 24px;
+    }
+    .hero-inner {
+      max-width: 1050px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .java-chip {
+      width: 104px;
+      height: 104px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #0f172a, #1e293b);
+      border: 2px solid var(--java-blue);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .java-chip span { font-size: 2rem; line-height: 1; }
+    .java-chip strong {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+      color: var(--java-orange);
+    }
+    .hero-text {
+      flex: 1;
+      text-align: center;
+      min-width: 240px;
+    }
+    .hero-text h1 {
+      margin: 0 0 8px;
+      font-size: 2.15rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+    .hero-text p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.96rem;
+    }
+    .hero-badge {
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(124, 58, 237, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      color: #e9d5ff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* === KANDUNGAN UTAMA === */
+    main {
+      flex: 1;
+      max-width: 1050px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Grid 2 Lajur (Online GDB & Programiz) */
+    .compiler-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    @media (max-width: 720px) {
+      .compiler-grid { grid-template-columns: 1fr; }
+      .hero-inner { justify-content: center; text-align: center; }
+    }
+    .compiler-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .compiler-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 28px rgba(124, 58, 237, 0.28);
+    }
+    .compiler-thumb {
+      height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+      position: relative;
+    }
+    .compiler-thumb.gdb {
+      background: linear-gradient(135deg, #171a3b 0%, #0f3d4c 100%);
+    }
+    .compiler-thumb.programiz {
+      background: linear-gradient(135deg, #0d2b1e 0%, #102542 100%);
+    }
+    .lang-pill {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fde68a;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .compiler-icon { font-size: 3.2rem; }
+    .compiler-sub {
+      font-family: "Consolas", monospace;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+    .compiler-card-body {
+      padding: 18px 20px 22px;
+      text-align: center;
+    }
+    .compiler-card-body h2 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .compiler-card-body p {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .open-pill {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* === PRACTICE CODING BY TOPIC (SAMA MACAM GAMBAR) === */
+    .practice-card {
+      background: #0f0f20;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .practice-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #c4b5fd;
+      background: #221c3a;
+      border: 1px solid #3b2d63;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .practice-card h2 {
+      margin: 0 0 16px;
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f4f4f8;
+      margin: 12px 0 8px;
+    }
+    .practice-select,
+    .practice-textarea {
+      width: 100%;
+      background: #0b0b16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #f4f4f8;
+      font-size: 0.95rem;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .practice-select:focus,
+    .practice-textarea:focus {
+      border-color: var(--accent);
+    }
+    .practice-textarea {
+      font-family: "Consolas", "Courier New", monospace;
+      min-height: 125px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .practice-submit-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .practice-submit-btn:hover {
+      background: var(--accent-hover);
+    }
+    .practice-output {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #16162a;
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      min-height: 44px;
+    }
+
+    /* === BAHAGIAN JAVA CODE TEMPLATE === */
+    .template-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+    }
+    .template-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .template-header h2 { margin: 0; font-size: 1.4rem; }
+    .template-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1e1e36;
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .copy-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #232340;
+      color: #e2e8f0;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .copy-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    pre.code-box {
+      margin: 0;
+      background: #0b0b16;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="home.html" class="brand">Java<span>Quest</span> · Student House</a>
+    <nav class="nav-links" id="studentNav">
+      <a href="home.html">Home</a>
+      <a href="home.html#course">Course Information</a>
+      <a href="notes.html">Notes</a>
+      <a href="compiler.html" class="active">Code Compiler</a>
+      <a href="videos.html">Videos</a>
+      <a href="quiz.html">Quiz</a>
+      <a href="home.html#games">Games</a>
+      <a href="home.html#setting">Setting</a>
+      <a href="home.html#leaderboard">Leaderboard</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="btn btn-primary" onclick="window.location.href='../index.html'">Log out</button>
+    </div>
+  </header>
+
+  <section >
+
+
+ 
+
+    <!-- Class Coding Practice by Topic -->
+    <section class="practice-card">
+      <span class="practice-badge">CLASS CODING PRACTICE 🧑‍💻</span>
+      <h2>Practice Your Coding Skills</h2>
+
+      <label class="field-label" for="practiceTopicSelect">Choose Topic</label>
+      <select id="practiceTopicSelect" class="practice-select">
+        <option value="Topic 1: Print Hello Java">Topic 1: Print Hello Java</option>
+        <option value="Topic 2: Variables & Data Types">Topic 2: Variables &amp; Data Types</option>
+        <option value="Topic 3: If-Else & Switch">Topic 3: If-Else &amp; Switch</option>
+        <option value="Topic 4: For & While Loops">Topic 4: For &amp; While Loops</option>
+        <option value="Topic 5: Methods & Arrays">Topic 5: Methods &amp; Arrays</option>
+      </select>
+
+      <label class="field-label" for="practiceCodeInput">Write Java Code</label>
+      <textarea
+        id="practiceCodeInput"
+        class="practice-textarea"
+        placeholder='System.out.println("Hello Java");'
+      ></textarea>
+
+      <button type="button" id="runPracticeBtn" class="practice-submit-btn">
+        Run Practice Check
+      </button>
+
+      <div id="practiceOutput" class="practice-output">
+       Rakan Anda tengah memproses kod anda... Sila tunggu sebentar.
+      </div>
+    </section> <br>
+
+    <!-- Java Code Template -->
+    <section class="template-section">
+      <div class="template-header">
+        <h2>Java Code Template</h2>
+        <button type="button" class="copy-btn" onclick="copyTemplate(this)">Salin Kod</button>
+      </div>
+
+      <div class="template-tabs">
+        <button type="button" class="tab-btn active" onclick="showTemplate('hello', this)">Hello World</button>
+        <button type="button" class="tab-btn" onclick="showTemplate('scanner', this)">Input (Scanner)</button>
+        <button type="button" class="tab-btn" onclick="showTemplate('oop', this)">Class &amp; Object</button>
+      </div>
+
+      <pre class="code-box" id="javaTemplate">// Template Asas Java (DFK30053 OOP)
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, JavaQuest!");
+    }
+}</pre>
+  <main> <br>
+
+
+    <!-- 2 Kad Compiler (Online GDB & Programiz - Versi Java) -->
+    <div class="compiler-grid">
+      <a class="compiler-card" href="https://www.onlinegdb.com/online_java_compiler" target="_blank" rel="noopener">
+        <div class="compiler-thumb gdb">
+          <span class="lang-pill">JAVA</span>
+          <div class="compiler-icon">💻</div>
+          <div class="compiler-sub">onlinegdb.com • Java</div>
+        </div>
+        <div class="compiler-card-body">
+          <h2>Online GDB (Java)</h2>
+          <p>Compile, run &amp; debug kod Java terus dalam browser dengan fungsi debugger.</p>
+          <span class="open-pill">Buka Online GDB ↗</span>
+        </div>
+      </a>
+
+      <a class="compiler-card" href="https://www.programiz.com/java-programming/online-compiler/" target="_blank" rel="noopener">
+        <div class="compiler-thumb programiz">
+          <span class="lang-pill">JAVA</span>
+          <div class="compiler-icon">⚡</div>
+          <div class="compiler-sub">programiz.com • Java</div>
+        </div>
+        <div class="compiler-card-body">
+          <h2>Programiz (Java)</h2>
+          <p>Compiler Java yang ringan, pantas dan sesuai untuk latihan asas OOP.</p>
+          <span class="open-pill">Buka Programiz ↗</span>
+        </div>
+      </a>
+    </div>
+    </section>
+  </main>
+
+  <script>
+    const templates = {
+      hello: `// Template Asas Java (DFK30053 OOP)
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, JavaQuest!");
+    }
+}`,
+      scanner: `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+
+        System.out.print("Masukkan nama anda: ");
+        String nama = input.nextLine();
+
+        System.out.println("Hai, " + nama + "! Selamat belajar Java.");
+        input.close();
+    }
+}`,
+      oop: `// Contoh Asas Class & Object dalam Java
+class Pelajar {
+    String nama;
+    int markah;
+
+    void paparInfo() {
+        System.out.println("Nama: " + nama);
+        System.out.println("Markah: " + markah);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Pelajar p1 = new Pelajar();
+        p1.nama = "Ali";
+        p1.markah = 85;
+        p1.paparInfo();
+    }
+}`
+    };
+
+    function showTemplate(key, btn) {
+      document.getElementById("javaTemplate").textContent = templates[key];
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function copyTemplate(btn) {
+      const codeText = document.getElementById("javaTemplate").innerText;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const oldText = btn.textContent;
+        btn.textContent = "Berjaya Disalin!";
+        setTimeout(() => { btn.textContent = oldText; }, 1800);
+      });
+    }
+  </script>
+  <!-- Sambung terus ke fungsi /api/check-code dalam student.js -->
+  <script src="student.js"></script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes — JavaQuest</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="AI.css" />
+  <style>
+    :root {
+      --bg: #0d0d1a;
+      --card-bg: #16162a;
+      --border: #2b2b4a;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --text: #f4f4f8;
+      --muted: #a8a8c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* === BAR ATAS (SATU BARIS & SERAGAM) === */
+    header.topbar {
+      background: #0d0d1a;
+      border-bottom: 1px solid #2b2b4a;
+      padding: 12px 24px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand span {
+      color: #8b5cf6;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .nav-links a,
+    .nav-links button {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-links a:hover,
+    .nav-links button:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .nav-links a.active,
+    .nav-links button.active {
+      background: #221c3a;
+      color: #ffffff;
+    }
+    .nav-actions {
+      flex-shrink: 0;
+    }
+    .nav-actions .btn {
+      padding: 8px 18px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+      background: #7c3aed;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .nav-actions .btn:hover {
+      background: #6d28d9;
+    }
+
+    /* === KANDUNGAN UTAMA & GRID KAD TOPIK (BESAR & CANTIK) === */
+    main {
+      flex: 1;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 32px;
+    }
+    .page-title {
+      margin-bottom: 1.5rem;
+    }
+    .page-title h1 {
+      margin: 0 0 6px;
+      font-size: 1.8rem;
+    }
+    .page-title .muted {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+    .topic-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
+      text-align: center;
+      padding-bottom: 1.25rem;
+      color: var(--text);
+    }
+    .topic-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.25);
+      border-color: var(--accent);
+    }
+    .topic-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      border-bottom: 1px solid var(--border);
+    }
+    .topic-card h4 {
+      margin: 1rem 0.75rem 0.35rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .topic-card p {
+      margin: 0 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .topic-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    /* === BAHAGIAN PAPARAN SUMBER (PDF & MIND MAP) === */
+    #topicResourceBox {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 2rem;
+    }
+    .resource-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .res-btn {
+      padding: 0.6rem 1.2rem;
+      border: 1px solid var(--border);
+      background: #232340;
+      color: #c4b5fd;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .res-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .close-topic-btn {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--border);
+      background: #232340;
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .close-topic-btn:hover {
+      background: #2b2b4a;
+    }
+    .resource-view {
+      border-radius: 12px;
+      overflow: hidden;
+      background: #1c1c38;
+      padding: 8px;
+    }
+    .resource-view iframe {
+      border: none;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .resource-view img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+    .download-link {
+      display: inline-block;
+      margin-top: 0.75rem;
+      color: #c4b5fd;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .download-link:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="home.html" class="brand">Java<span>Quest</span> · Student House</a>
+    <nav class="nav-links" id="studentNav">
+      <a href="home.html">Home</a>
+      <a href="home.html#course">Course Information</a>
+      <a href="notes.html" class="active">Notes</a>
+      <a href="home.html#practice">Class Coding Practice</a>
+      <a href="home.html#videos">Videos</a>
+      <a href="quiz.html">Quiz</a>
+      <a href="home.html#games">Games</a>
+      <a href="home.html#setting">Setting</a>
+      <a href="home.html#leaderboard">Leaderboard</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="btn btn-primary" onclick="window.location.href='../index.html'">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-title">
+      <h1>JavaQuest Study Notes</h1>
+      <p class="muted">Pilih topik untuk melihat nota PDF dan Mind Map.</p>
+    </div>
+
+    <!-- Grid Kad Topik (Besar & Ada Gambar) -->
+    <div class="topic-grid">
+      <!-- Topic 1 -->
+      <div class="topic-card" onclick="openTopic('t1')">
+        <span class="topic-badge">TOPIC 1</span>
+        <img src="Images/Topic1.png" alt="Topic 1: Intro to Java & Class">
+        <h4>Intro to Java &amp; Class</h4>
+        <p>Object-Oriented Basics, History &amp; Anatomy of Java</p>
+      </div>
+
+      <!-- Topic 2 -->
+      <div class="topic-card" onclick="openTopic('t2')">
+        <span class="topic-badge">TOPIC 2</span>
+        <img src="Images/Topic2.png" alt="Topic 2: Variables & Data Types">
+        <h4>Methods &amp; Constructors</h4>
+        <p>Constructors,methods &amp; Overloading</p>
+      </div>
+
+      <!-- Topic 3 -->
+      <div class="topic-card" onclick="openTopic('t3')">
+        <span class="topic-badge">TOPIC 3</span>
+        <img src="images/topic3.png" alt="Topic 3: If-Else & Switch">
+        <h4>If-Else &amp; Arrays</h4>
+        <p>Control Flow, Arrays &amp; Data Structures</p>
+      </div>
+
+      <!-- Topic 4 -->
+      <div class="topic-card" onclick="openTopic('t4')">
+        <span class="topic-badge">TOPIC 4</span>
+        <img src="images/topic4.png" alt="Topic 4: For & While Loops">
+        <h4>Inheritance &amp; Polymorphism</h4>
+        <p>Object-Oriented Programming Concepts</p>
+      </div>
+
+      <!-- Topic 5 -->
+      <div class="topic-card" onclick="openTopic('t5')">
+        <span class="topic-badge">TOPIC 5</span>
+        <img src="images/topic5.png" alt="Topic 5: Methods & Arrays">
+        <h4>Event Handling &amp; Packages</h4>
+        <p>Event-Driven Programming &amp; Package Management</p>
+      </div>
+    </div>
+
+    <!-- Paparan PDF & Mind Map (Muncul bila diklik) -->
+    <div id="topicResourceBox" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 id="selectedTopicTitle" style="margin: 0; font-size: 1.3rem;">Topic Title</h3>
+        <button type="button" class="close-topic-btn" onclick="closeTopic()">Tutup</button>
+      </div>
+
+      <div class="resource-tabs">
+        <button type="button" id="btnPdf" class="res-btn active" onclick="switchResource('pdf')">PDF Notes</button>
+        <button type="button" id="btnMindmap" class="res-btn" onclick="switchResource('mindmap')">Mind Map</button>
+      </div>
+
+      <!-- PDF Viewer -->
+      <div id="pdfViewer" class="resource-view">
+        <iframe id="pdfFrame" src="" width="100%" height="550px"></iframe>
+        <p style="margin-top: 0.5rem; text-align: center;">
+          <a id="pdfDownload" class="download-link" href="" target="_blank">📥 Muat turun / Buka PDF di tab baru</a>
+        </p>
+      </div>
+
+      <!-- Mind Map Viewer -->
+      <div id="mindmapViewer" class="resource-view" style="display: none;">
+        <img id="mindmapImg" src="" alt="Mind Map">
+      </div>
+    </div>
+
+   <!-- FLOATING AI ASSISTANT WIDGET (UMUM) -->
+  <button type="button" class="floating-ai-btn" id="floatingAiToggle" title="Java AI Assistant">
+    🤖
+  </button>
+
+  <div class="floating-ai-panel" id="floatingAiPanel" aria-hidden="true">
+    <div class="floating-ai-header">
+      <div>
+        <h4>JavaQuest AI</h4>
+        <span> AI Assistant</span>
+      </div>
+      <button type="button" class="floating-ai-close" id="floatingAiClose" aria-label="Close">×</button>
+    </div>
+    <div class="floating-ai-messages" id="floatingAiMessages">
+      <div class="ai-msg bot">Hai! Saya Rakan anda dalam JavaQuest 👾. Sila tanya saya apa-apa tentang <b>class</b>, <b>loop</b>, <b>array</b>, <b>if/else</b>, atau <b>int/String</b>! dan apa sahaja tentang OOP 😊</div>
+    </div>
+    <div class="floating-ai-quick">
+      <button type="button" data-q="What is a class?">class</button>
+      <button type="button" data-q="How does a for loop work?">loop</button>
+      <button type="button" data-q="Explain int and String">data types</button>
+      <button type="button" data-q="What is an array?">array</button>
+    </div>
+    <form class="floating-ai-input" id="floatingAiForm">
+      <input type="text" id="floatingAiInput" placeholder="Tanya soalan Java..." autocomplete="off" />
+      <button type="submit">Submit</button>
+    </form>
+  </div>
+  </main>
+  <script src="student.js"></script>
+</body>
+</html>
